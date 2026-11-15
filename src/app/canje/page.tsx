@@ -14,7 +14,7 @@ type PrizeResult = {
 type CouponResult = {
   type: "ally_coupon";
   status: "redeemed" | "already_redeemed";
-  coupon: { nombre_cliente: string; whatsapp: string; estado: string; usado_en: string | null; creado_en: string; aliado_nombre: string };
+  coupon: { nombre_cliente: string; whatsapp: string; estado: string; usado_en: string | null; creado_en: string; aliado_nombre: string; descuento: number };
 };
 type UnknownResult = { type: "unknown"; status: "not_found" };
 type Redemption = PrizeResult | CouponResult | UnknownResult;
@@ -133,7 +133,7 @@ export default function CanjePage() {
                   <strong>{message.status === "redeemed" ? "CUPÓN VÁLIDO" : "CUPÓN INVÁLIDO / YA UTILIZADO"}</strong>
                   <span className="result-name">{message.coupon.nombre_cliente}</span>
                   <span className="result-gift">Referido por: {message.coupon.aliado_nombre}</span>
-                  <small>{message.status === "redeemed" ? "Cupón marcado como USADO. Puede entregar cualquier producto del menú." : `Este cupón ya fue utilizado${message.coupon.usado_en ? ` el ${new Date(message.coupon.usado_en).toLocaleString("es-CO")}` : ""}.`}</small>
+                  <small>{message.status === "redeemed" ? `Cupón marcado como USADO. Aplica ${message.coupon.descuento}% de descuento en toda la carta.` : `Este cupón ya fue utilizado${message.coupon.usado_en ? ` el ${new Date(message.coupon.usado_en).toLocaleString("es-CO")}` : ""}.`}</small>
                   <small>WhatsApp: {message.coupon.whatsapp}</small>
                 </>
               ) : (

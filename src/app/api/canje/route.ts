@@ -20,7 +20,8 @@ type CouponRow = {
   estado: string;
   usado_en: string | null;
   creado_en: string;
-  aliado_nombre: string;
+    aliado_nombre: string;
+  descuento: number;
 };
 
 export async function POST(request: Request) {
@@ -73,7 +74,7 @@ export async function POST(request: Request) {
         `SELECT c.nombre_cliente, c.whatsapp, c.estado,
                 ${ts("c.usado_en")} AS usado_en,
                 ${ts("c.creado_en")} AS creado_en,
-                a.nombre AS aliado_nombre
+                a.nombre AS aliado_nombre, a.descuento AS descuento
            FROM cupones_aliados c
            JOIN aliados a ON a.id = c.aliado_id
           WHERE c.token = :v_token`,

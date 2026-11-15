@@ -10,7 +10,8 @@ type Aliado = {
   nombre: string;
   tipo: string;
   codigo: string;
-  meta: number;
+    meta: number;
+  descuento: number;
   compras: number;
   beneficios_entregados: number;
   active: boolean;
@@ -29,7 +30,7 @@ export default function AliadosPage() {
   const [authenticated, setAuthenticated] = useState(false);
   const [password, setPassword] = useState("");
   const [aliados, setAliados] = useState<Aliado[]>([]);
-  const [form, setForm] = useState({ nombre: "", tipo: "barberia", meta: "10" });
+  const [form, setForm] = useState({ nombre: "", tipo: "barberia", meta: "10", descuento: "30" });
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [search, setSearch] = useState("");
@@ -120,7 +121,8 @@ export default function AliadosPage() {
     const data = await call("/api/aliados", "POST", {
       nombre: form.nombre,
       tipo: form.tipo,
-      meta: Number(form.meta)
+      meta: Number(form.meta),
+      descuento: Number(form.descuento)
     });
     if (data) {
       setForm((f) => ({ ...f, nombre: "" }));
@@ -190,6 +192,10 @@ export default function AliadosPage() {
           <label>
             Compras para ganar un beneficio
             <input type="number" min={1} max={1000} value={form.meta} onChange={(e) => setForm((f) => ({ ...f, meta: e.target.value }))} required />
+          </label>
+          <label>
+            % de descuento del cupón
+            <input type="number" min={1} max={100} value={form.descuento} onChange={(e) => setForm((f) => ({ ...f, descuento: e.target.value }))} required />
           </label>
           <button className="button button-gold submit-button" disabled={busy}>
             Crear aliado <Plus size={16} />
@@ -288,6 +294,16 @@ export default function AliadosPage() {
                       onClick={() => void call("/api/aliados", "PATCH", { id: a.id, action: "entregar" })}
                     >
                       Entregar beneficio
+                    </button>
+                    <button
+                      className="text-button"
+                      disabled={busy}
+                      onClick={() => {
+                        const v = Number(window.prompt(`Nuevo % de descuento (actual ${a.descuento}%)`, String(a.descuento)));
+                        if (Number.isInteger(v) && v >= 1 && v <= 100) void call("/api/aliados", "PATCH", { id: a.id, action: "descuento", descuento: v });
+                      }}
+                    >
+                      Cambiar % ({a.descuento}%)
                     </button>
                     <button className="text-button" disabled={busy} onClick={() => void call("/api/aliados", "PATCH", { id: a.id, action: a.active ? "desactivar" : "activar" })}>
                       {a.active ? "Desactivar" : "Activar"}

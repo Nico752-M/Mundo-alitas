@@ -6,7 +6,7 @@ import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
 import { ArrowLeft, CheckCircle2, Ticket } from "lucide-react";
 
-type Coupon = { token: string; nombre: string; aliado: string; creado_en?: string };
+type Coupon = { token: string; nombre: string; aliado: string; descuento?: number; creado_en?: string };
 
 export default function AliadoCouponPage() {
   const [codigo, setCodigo] = useState("");
@@ -54,7 +54,7 @@ export default function AliadoCouponPage() {
       <section style={{ width: "min(540px, 100%)", margin: "54px auto 0" }}>
         <p style={{ color: "#ffd52e", letterSpacing: ".2em", fontSize: 11, fontWeight: 800 }}>PROGRAMA DE ALIADOS</p>
         <h1 style={{ fontSize: "clamp(38px, 8vw, 58px)", lineHeight: .98, letterSpacing: "-.045em", margin: "12px 0 14px", color: "#fff" }}>TU ANTOJO<br /><span style={{ color: "#ffd52e" }}>TIENE PREMIO.</span></h1>
-        <p style={{ color: "#b9b5a8", lineHeight: 1.65, marginBottom: 28 }}>Registra tus datos y recibe un cupón digital para reclamar cualquier producto del menú de Mundo Alitas.</p>
+        <p style={{ color: "#b9b5a8", lineHeight: 1.65, marginBottom: 28 }}>Registra tus datos y recibe un cupón digital con descuento en toda la carta de Mundo Alitas.</p>
 
         {!coupon ? (
           <form onSubmit={generar} style={{ background: "linear-gradient(145deg,#191916,#10100e)", border: "1px solid rgba(255,213,46,.25)", borderRadius: 12, padding: "26px 24px", display: "grid", gap: 17 }}>
@@ -79,7 +79,7 @@ export default function AliadoCouponPage() {
               <QRCodeSVG value={coupon.token} size={220} level="H" includeMargin />
             </div>
             <div style={{ marginTop: 18, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, color: "#ffd52e", fontWeight: 800, fontSize: 13 }}><Ticket size={17} /> CUPÓN PERSONAL E INTRANSFERIBLE</div>
-            <p style={{ color: "#b9b5a8", fontSize: 12, lineHeight: 1.6 }}>Presenta este código QR en Mundo Alitas. El operador lo escaneará para validar tu cupón. Solo puede utilizarse una vez.</p>
+            <p style={{ color: "#b9b5a8", fontSize: 12, lineHeight: 1.6 }}>Presenta este código QR en Mundo Alitas. El operador lo escaneará y validará {coupon.descuento ? `tu ${coupon.descuento}% de descuento` : "tu descuento"} en toda la carta. Solo puede utilizarse una vez.</p>
             {notice && <p style={{ color: "#d7c98f", fontSize: 12 }}>{notice}</p>}
             <button onClick={() => { setCoupon(null); setNotice(""); }} style={{ ...buttonStyle, background: "transparent", color: "#ffd52e", border: "1px solid rgba(255,213,46,.5)" }}>VOLVER</button>
           </div>
