@@ -67,7 +67,16 @@ export default function AliadosPage() {
   }, []);
 
   useEffect(() => {
-    if (authenticated) void load().catch((e) => setNotice(e.message));
+    if (!authenticated) return;
+
+    void load().catch((e) => setNotice(e.message));
+
+    // Refresca la lista cada 5 segundos, solo si la pestaña está visible.
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible") void load().catch(() => {});
+    }, 5000);
+
+    return () => clearInterval(timer);
   }, [authenticated, load]);
 
   async function login(event: React.FormEvent<HTMLFormElement>) {
