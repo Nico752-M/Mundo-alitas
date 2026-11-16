@@ -46,7 +46,7 @@ export async function POST(request: Request) {
                 a.nombre AS aliado_nombre, a.descuento AS descuento
            FROM cupones_aliados c
            JOIN aliados a ON a.id = c.aliado_id
-          WHERE c.whatsapp = :v_wa AND c.estado = 'ACTIVO'
+          WHERE c.whatsapp_normalizado = :v_wa AND c.estado = 'ACTIVO'
           ORDER BY c.creado_en DESC
           FETCH FIRST 1 ROWS ONLY`,
         { v_wa: whatsapp }
@@ -56,8 +56,8 @@ export async function POST(request: Request) {
       const token = randomUUID();
       await run(
         conn,
-        `INSERT INTO cupones_aliados (id, aliado_id, token, nombre_cliente, whatsapp)
-         VALUES (:v_id, :v_aliado, :v_token, :v_nombre, :v_wa)`,
+        `INSERT INTO cupones_aliados (id, aliado_id, token, nombre_cliente, whatsapp, whatsapp_normalizado)
+         VALUES (:v_id, :v_aliado, :v_token, :v_nombre, :v_wa, :v_wa)`,
         { v_id: randomUUID(), v_aliado: aliado.id, v_token: token, v_nombre: nombre, v_wa: whatsapp }
       );
 
