@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { isAdminSessionValid } from "@/lib/admin-session";
 import { query, run, ts, withTransaction } from "@/lib/oracle";
@@ -20,7 +21,7 @@ type CouponRow = {
   estado: string;
   usado_en: string | null;
   creado_en: string;
-    aliado_nombre: string;
+  aliado_nombre: string;
   descuento: number;
 };
 
@@ -69,12 +70,34 @@ export async function POST(request: Request) {
         { v_token: token }
       );
 
+      // Si el cupón se canjeó ahora mismo, registra la compra del aliado dueño del cupón.
+      if (updatedCoupon > 0) {
+        const owner = await query<{ aliado_id: string }>(
+          conn,
+          `SELECT aliado_id FROM cupones_aliados WHERE token = :v_token`,
+          { v_token: token }
+        );
+        if (owner[0]) {
+          await run(
+            conn,
+            `INSERT INTO compras_aliado (id, aliado_id, nota) VALUES (:v_cid, :v_aid, :v_nota)`,
+            { v_cid: randomUUID(), v_aid: owner[0].aliado_id, v_nota: `Cupón canjeado (${token.slice(0, 8)})` }
+          );
+          await run(
+            conn,
+            `UPDATE aliados SET compras = compras + 1 WHERE id = :v_aid`,
+            { v_aid: owner[0].aliado_id }
+          );
+        }
+      }
+
       const couponRows = await query<CouponRow>(
         conn,
         `SELECT c.nombre_cliente, c.whatsapp, c.estado,
                 ${ts("c.usado_en")} AS usado_en,
                 ${ts("c.creado_en")} AS creado_en,
-                a.nombre AS aliado_nombre, a.descuento AS descuento
+                a.nombre AS aliado_nombre,
+                a.descuento AS descuento
            FROM cupones_aliados c
            JOIN aliados a ON a.id = c.aliado_id
           WHERE c.token = :v_token`,
